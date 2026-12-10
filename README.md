@@ -2,20 +2,21 @@
 
 ## 为什么需要这套 Skills？
 
-AI 编码会话最大的风险不是「不会写代码」，而是「假装写了代码」——永真断言、被注释掉的断言、mock 掉被测逻辑、用 `skip` 掩盖 flaky、门禁被 `|| true` 架空。这类问题不会让构建变红，只会让「全绿」失去意义，而通用 Prompt 无法系统性地堵住它们。
+AI 编码会话最大的风险不是「不会写代码」，而是「假装写了代码」——永真断言、被注释掉的断言、mock 掉被测逻辑、用 `skip` 掩盖 flaky、门禁被 `|| true` 架空、注释里写着代码里并不存在的机制。这类问题不会让构建变红，只会让「全绿」失去意义，而通用 Prompt 无法系统性地堵住它们。
 
-本仓库把资深评审员、测试工程师与接手维护者的**判断纪律**，固化为 AI 必须遵守的执行契约：
+本仓库把资深评审员、测试工程师、接手维护者与代码规范维护者的**判断纪律**，固化为 AI 必须遵守的执行契约：
 
 - **只审不改** —— 审查阶段禁止修改目标仓库的任何文件，杜绝「边修边自批」；修复是另一个任务，不能并进审查流程。
 - **四态结论** —— 每个检查项必须落到四种状态之一：有发现 / 未发现 / 不适用（附依据）/ 证据不可得（写明缺什么才能确认）。不接受「大概没问题」。
 - **证据强制** —— 计入统计的结论必须可追溯到 `文件:行号` 加代码片段，或一条可重跑的命令；无锚陈述一律进「待核实」区，不计入统计。
 - **锚点与账本** —— 对代码的理解必须挂在生成时的 `anchor_commit` 上，覆盖状态按 10 维四态闭合（`已覆盖 + 部分覆盖 + 未懂 + 不适用 = 10`）；半张图必须明示半张，禁止包装成全图。
+- **注释只写是什么/为什么** —— 章节号、`需求：`、作者日期、变更与评审过程不进代码注释；出处写 commit message，改动用 Git 找回。
 
 ## 这是什么
 
 面向 AI 编码会话的**技能包（Skill）集合**。每个技能是一份结构化的操作规范：定义触发条件、工作流程、产出格式与边界，让 AI 在特定任务上从「凭感觉发挥」转为「按流程执行」。
 
-当前收录四个技能，分别覆盖**项目摸底**、**代码评审**、**测试工程**与**提示词工程**。
+当前收录五个技能，分别覆盖**项目摸底**、**代码评审**、**测试工程**、**提示词工程**与**代码注释规范**。
 
 ## 技能一览
 
@@ -25,6 +26,7 @@ AI 编码会话最大的风险不是「不会写代码」，而是「假装写�
 | [`test-engineer`](test-engineer/SKILL.md) | 测试工程师双模式：审计现有测试是否可信 / 主动设计并执行测试 | 「测试质量怎么样」「帮我测测这些接口」「压测一下」 | 审计：体检报告 + 假绿清单 + 就绪度判定；主动测试：用例矩阵 + 执行证据 + 缺陷清单 + RPS/P95 基线 |
 | [`write-prompt`](write-prompt/SKILL.md) | Prompt 工程师工作流，补齐目标、上下文、约束、完成标准四要素 | 「帮我写个 prompt」「把需求变成给 AI 的指令」 | 结构化、可审查的 Prompt（Goal / Context / Constraints / Done when） |
 | [`project-map`](project-map/SKILL.md) | 项目摸底：对任意代码库做结构化只读探索，产出带版本锚点与覆盖账本的项目地图，只画地图不改业务代码 | 「帮我了解这个项目」「接手这个项目」「更新项目地图」 | `docs/项目地图.md`（摸底画像、模块地图、主链路数据流、风险区清单、阅读清单、未懂清单、10 维覆盖账本）+ 更新记录 |
+| [`code-comment-standard`](code-comment-standard/SKILL.md) | 代码注释规范执行器：注释只写「是什么/为什么」，骨架固定，附三份等价初筛脚本 | 「按注释规范写代码」「清理存量注释」「注释里怎么有需求号」「Javadoc 太啰嗦」 | 规范注释（`/** @param @return */` + 具体语义）+ 仅含注释改动的 diff；`comment_lint` 初筛报告（需人工复核） |
 
 ### code-reviewer
 
@@ -84,6 +86,38 @@ AI 编码会话最大的风险不是「不会写代码」，而是「假装写�
 
 地图可作为 `code-reviewer` 的评审基准来源（成文契约要点 → 契约摘录，风险区清单 → 高风险区，未懂清单 → 待核实区），但地图的覆盖状态不是评审结论：**「部分覆盖」「未懂」都不等于「未发现」**。
 
+### code-comment-standard
+
+把「写注释」从自由发挥变成可执行、可自检的规范：注释只说明**代码是什么、为什么**，不记录**需求从哪来、改动怎么走**。写作标准为主（生成代码时同步产出规范注释），改写工具为辅（只在被要求清理存量注释时启用），两者共用同一套铁律，不开两套口径。
+
+```text
+/**                                          ← 骨架恒定，只换槽位内容
+* @param 用户ID，必填且为正整数
+* @return 脱敏后的用户信息；不存在时返回 null
+*/
+```
+
+九条铁律的要点：**不叙过程**（章节号、`需求：`、作者日期、变更历史、评审意见）· **只写非显然且可验证**（WHY 里的行为断言必须逐字对上代码，对不上就降级为只写「是什么」，写错比不写更糟）· **参数块唯一形态**（无参删 `@param`、无返回删 `@return`，不留空标签、不写「无」占位）· **极简**（摘要 ≤ 1 行、WHY ≤ 1 句，不堆 `@example`/`@see`/`@since`）· **风格分层**（`//` 还是 `/** */`、中文还是英文跟随文件既有风格，标签骨架以规范为准）· **签名同步**（不留 stale comment）· **改写只动注释**（diff 只落在注释上）· **异常写进描述**（不新增 `@throws`）· **参数名开关**（跑 doclint / IDE 签名校验时切 `@param 形参名 语义`，整文件统一）。
+
+跨语言靠**三层模型**：内核（九条铁律）与语义骨架跨语言不变，只换适配层——注释载体、标签词表、形参名呈现、缩进对齐、工具链约束。已覆盖 Java/Kotlin、JS/TS、Python、Go、Rust、C#、PHP、C/C++、Swift、Ruby、SQL/Shell，并给出新增语言的扩展流程与无工具链兜底形态。
+
+存量注释可先用三份等价脚本初筛，规则与输出一致，按环境任选其一：
+
+```bash
+python scripts/comment_lint.py  <路径> [--ignore 规则名 ...]
+node   scripts/comment_lint.js  <路径> [--ignore 规则名 ...]
+node   scripts/comment_lint.mjs <路径> [--ignore 规则名 ...]
+```
+
+退出码 0 无命中 / 1 有命中 / 2 路径错误或跳扫；`--ignore` 可多次出现，按规则名豁免本次运行。**脚本只做文本匹配、不判语义，也不扫 Markdown，退出码 0 ≠ 注释合格**——逐行复述、槽位是否贴切、是否编造 WHY 仍需人工复核，不是 pass/fail 门禁。
+
+- `references/templates.md` — 骨架基准与无返回值 / 多参 / 覆写 / 类字段变体
+- `references/languages.md` — 三层模型、11 种语言的最小正确形态、新增语言扩展流程
+- `references/anti-patterns.md` — 过程性注释与空泛描述的反模式对照
+- `references/examples.md` — 9 组 BEFORE/AFTER 语料
+- `references/checklist.md` — 提交前自检与改写 diff 核对表
+- `scripts/comment_lint.py` / `.js` / `.mjs` — 三份等价初筛脚本（Python / Node CJS / Node ESM）
+
 ## 目录结构
 
 ```
@@ -97,11 +131,15 @@ skills/
 ├─ project-map/
 │  ├─ SKILL.md
 │  └─ references/
+├─ code-comment-standard/
+│  ├─ SKILL.md
+│  ├─ references/
+│  └─ scripts/
 └─ write-prompt/
    └─ SKILL.md
 ```
 
-每个技能目录以 `SKILL.md` 为入口（YAML frontmatter 提供 `name` 与 `description` 供检索与触发），`references/` 存放按需加载的细则，避免主文件膨胀。
+每个技能目录以 `SKILL.md` 为入口（YAML frontmatter 提供 `name` 与 `description` 供检索与触发），`references/` 存放按需加载的细则，避免主文件膨胀；`scripts/` 存放可直接运行的初筛脚本（目前仅 `code-comment-standard` 有）。
 
 ## 安装
 
@@ -109,7 +147,7 @@ skills/
 
 ```bash
 git clone https://github.com/codejinxz/skills.git
-cp -r skills/code-reviewer skills/test-engineer skills/write-prompt skills/project-map ~/.agents/skills/
+cp -r skills/code-reviewer skills/test-engineer skills/write-prompt skills/project-map skills/code-comment-standard ~/.agents/skills/
 ```
 
 部分客户端同时支持项目级安装：把技能目录放到项目内的 `.agents/skills/`，仅对当前项目生效。具体路径以所使用客户端的文档为准。
@@ -117,7 +155,7 @@ cp -r skills/code-reviewer skills/test-engineer skills/write-prompt skills/proje
 ## 设计约定
 
 - **单一入口**：`SKILL.md` 只写流程与判定，细则下沉到 `references/`，按需读取。
-- **边界显式**：每个技能都写明「不做什么」。评审不改代码，摸底不改业务文件，审计不跑测试，测试不碰业务代码。
+- **边界显式**：每个技能都写明「不做什么」。评审不改代码，摸底不改业务文件，审计不跑测试，测试不碰业务代码，注释规范只动注释。
 - **降档可见**：子代理失败、覆盖从深审降为快扫，都必须写进报告；降档允许，静默打折不允许。
 - **产出落盘**：报告写入指定目录而非仅停留在对话中。
 - **可回访**：落盘文档必须带版本锚点与覆盖账本，回访按漂移检测增量更新，不整篇重画。
