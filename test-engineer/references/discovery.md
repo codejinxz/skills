@@ -12,7 +12,7 @@
 3. **权威副本判定**：有版本控制的优先于没有；都有或都没有时，选测试资产更完整的一份，并在画像与报告中注明副本关系。
 4. **去重计账**：同一文件在多副本各有一份 → **测试资产只计一次**（按权威副本），发现按唯一文件报告，副本间的差异（如一处注解被注释、另一处没有）作注记——**差异本身可能正是发现（"副本漂移"），默认 P2~P3；差异对象为测试代码时归维度 7（测试与实现失同步的变体），文档失同步归维度 11**。**副本独有的测试资产**（权威副本没有的测试文件）：计入画像注记行、照常审计，发现归真实维度——它们是真实存在的测试，只是不在权威副本里；不参与"去重"（没有对应物可去）。
 5. **对照源选择**：API 文档等契约对照源**取权威副本所在仓的那份**；多副本文档失同步本身记为文档失同步类发现。
-6. **纪律核查的 fallback**：`git status --ignored` 只对 git 仓库可执行；非 git 子项目改用**审计前后的文件清单/mtime 对比**核查"未改动"，或在报告注明"该子项目无版本控制，改动核查以文件比对为准"。
+6. **纪律核查的 fallback**：`git status --ignored` 只对 git 仓库可执行；非 git 子项目改用**审计前后的文件清单对比**核查"未改动"，或在报告注明"该子项目无版本控制，改动核查以文件比对为准"。
 
 ## 一、五类资产的探测清单
 
@@ -22,7 +22,7 @@
 
 | 栈 | 常见位置 | 识别特征 |
 |---|---|---|
-| 通用 | `test/` `tests/` `spec/` `__tests__/` `src/test/` `*_test.go` `*.test.ts` `*.spec.ts` `test_*.py` `*_test.py` `*Test.java` `*Spec.kt` `*_spec.rb` | 与被测源码同构的目录镜像 |
+| 通用 | `test/` `tests/` `spec/` `__tests__/` `src/test/` `*_test.go` `*.test.ts` `*.spec.ts` `test_*.py` `*_test.py` `*Test.java` `*Spec.kt` `*_spec.rb` `*Test.cpp` `*_test.cc` `test_*.c` `*Tests.swift` `*Test.m` | 与被测源码同构的目录镜像（末四项为 C/C++、Swift/ObjC 原生形态） |
 | 分层线索 | `unit/` `integration/` `e2e/` `contract/` `acceptance/` `smoke/` `perf/` `load/` | 目录名或 tag/pytest marker/JUnit tag |
 | 辅助资产 | `fixtures/` `__fixtures__/` `testdata/` `mocks/` `stubs/` `conftest.py` `setup.ts` `test-utils/` | 决定维度 15、13 的证据 |
 
@@ -73,22 +73,27 @@ CI 平台上的实际运行历史（绿/红、耗时趋势）通常**拿不到**
 
 ## 二、跨栈等价换算对照表
 
-| 概念 | JVM | Python | JS/TS | Go | Rust | Ruby | PHP | .NET |
-|---|---|---|---|---|---|---|---|---|
-| 测试框架 | JUnit / TestNG / Spock | pytest / unittest | Jest / Vitest / Mocha | testing / testify | built-in `#[test]` | RSpec / Minitest | PHPUnit / Pest | xUnit / NUnit |
-| 参数化 | `@ParameterizedTest` | `@pytest.mark.parametrize` | `test.each` / `it.each` | 表驱动 + `t.Run` | 循环 + 子测试 | `shared_examples` | data provider | `[Theory]` |
-| skip 语法 | `@Disabled` `@Ignore` | `@pytest.mark.skip` `skipif` | `it.skip` `test.todo` | `t.Skip` | `#[ignore]` | `xit` `pending` | `markTestSkipped` | `[Fact(Skip=...)]` |
-| mock 边界 | Mockito / MockK | `unittest.mock` / `pytest-mock` | `jest.mock` / `vi.mock` / msw | 接口 fake / `gomock` | `mockall` | `allow(...).to receive` | `createMock` | Moq / NSubstitute |
-| 容器化依赖 | Testcontainers | testcontainers-python | testcontainers-node | testcontainers-go | testcontainers-rs | testcontainers-ruby | testcontainers-php | Testcontainers.NET |
-| 时钟控制 | `Clock` 注入 / `@Clock` | `freezegun` / `time-machine` | `jest.useFakeTimers` | 注入 `now func()` | 注入 clock | `travel_to` | `ClockInterface` | `TimeProvider` |
-| 覆盖率工具 | JaCoCo | coverage.py | istanbul / c8 / v8 | `-cover` | `tarpaulin` / `llvm-cov` | SimpleCov | PHPUnit coverage | coverlet |
-| 断言调用形态（统计断言数按本行搜） | `assertEquals`/`assertTrue`/`assertThat`/MockMvc 的 `.andExpect(...)` | `assert` 语句 / `assertEqual` | `expect(...)`/`assert.equal` | `t.Errorf`/`t.Fatal`/`assert.*` | `assert_eq!`/`assert!`/`should` | `expect(...).to` | `assertEquals`/`assertThat` | `Assert.*`/`Should().*` |
-| 分层标签 | `@Tag` | `markers` | `describe` / project | build tag | `#[cfg(test)]` | `type: :request` | `@group` | `[Trait]` |
-| 报告产物 | surefire / jacoco.xml | junit-xml / .coverage | junit / lcov.info | `-json` | junit | junit | junit / clover | trx / cobertura |
+| 概念 | JVM | Python | JS/TS | Go | Rust | Ruby | PHP | .NET | C/C++ | 原生移动（Android/iOS） |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 测试框架 | JUnit / TestNG / Spock | pytest / unittest | Jest / Vitest / Mocha | testing / testify | built-in `#[test]` | RSpec / Minitest | PHPUnit / Pest | xUnit / NUnit | GoogleTest / Catch2 / CppUTest | JUnit4/5 + Robolectric / Espresso（Android）、XCTest / XCUITest（iOS） |
+| 参数化 | `@ParameterizedTest` | `@pytest.mark.parametrize` | `test.each` / `it.each` | 表驱动 + `t.Run` | 循环 + 子测试 | `shared_examples` | data provider | `[Theory]` | GTest `TEST_P` / `INSTANTIATE_TEST_SUITE_P`、Catch2 `GENERATE` | JUnit `@ParameterizedTest` / XCTest 数据驱动子类 |
+| skip 语法 | `@Disabled` `@Ignore` | `@pytest.mark.skip` `skipif` | `it.skip` `test.todo` | `t.Skip` | `#[ignore]` | `xit` `pending` | `markTestSkipped` | `[Fact(Skip=...)]` | `GTEST_SKIP()` / `SKIP()` / 编译期 `#if` | `@Ignore`（Android）、`XCTSkip` / `XCTExpectFailure`（iOS） |
+| mock 边界 | Mockito / MockK | `unittest.mock` / `pytest-mock` | `jest.mock` / `vi.mock` / msw | 接口 fake / `gomock` | `mockall` | `allow(...).to receive` | `createMock` | Moq / NSubstitute | gMock / CppUMock / FFF / linker seam | Mockito / MockK（Android）、OCMock / Swinject（iOS） |
+| 容器化依赖 | Testcontainers | testcontainers-python | testcontainers-node | testcontainers-go | testcontainers-rs | testcontainers-ruby | testcontainers-php | Testcontainers.NET | 常见为硬件在环 / 目标板 / 仿真器，容器化少见 | Android emulator / iOS Simulator；真机矩阵另计 |
+| 时钟控制 | `Clock` 注入 / `@Clock` | `freezegun` / `time-machine` | `jest.useFakeTimers` | 注入 `now func()` | 注入 clock | `travel_to` | `ClockInterface` | `TimeProvider` | 注入时钟接口 / 硬件 timer stub | 注入 Clock / `SystemClock.setCurrentTimeMillis`（Robolectric）/ 时间旅行 tool |
+| 休眠调用（flaky 源，搜本行） | `Thread.sleep` | `time.sleep` | `setTimeout` / `waitForTimeout` | `time.Sleep` | `thread::sleep` | `sleep` | `sleep` | `Thread.Sleep` / `Task.Delay` | `std::this_thread::sleep_for` / `usleep` | `Thread.sleep`（Android）/ `NSThread sleepForTimeInterval:`（iOS） |
+| 真实时钟调用（搜本行） | `Date.now()` / `System.currentTimeMillis()` / `Instant.now()` | `datetime.now()` / `time.time()` | `Date.now()` / `new Date()` | `time.Now()` | `SystemTime::now()` | `Time.now` | `time()` / `date()` | `DateTime.Now` / `DateTime.UtcNow` | `std::chrono::system_clock::now` | `System.currentTimeMillis()` / `Date()` |
+| 随机/UUID 调用（搜本行，先排除已 seed） | `new Random` / `Math.random` | `random()` / `uuid.uuid4()` | `Math.random` / `uuidv4()` | `rand.Intn` / `uuid.New` | `rand::random` / `Uuid::new_v4` | `rand` | `rand()` / `uniqid()` | `new Random` / `Guid.NewGuid` | `rand()` / `std::mt19937` | `Random()` / `UUID.randomUUID()` |
+| 覆盖率工具 | JaCoCo | coverage.py | istanbul / c8 / v8 | `-cover` | `tarpaulin` / `llvm-cov` | SimpleCov | PHPUnit coverage | coverlet | gcov / lcov / llvm-cov / OpenCppCoverage | JaCoCo（Android）/ Xcode coverage（iOS） |
+| 断言调用形态（统计断言数按本行搜） | `assertEquals`/`assertTrue`/`assertThat`/MockMvc 的 `.andExpect(...)` | `assert` 语句 / `assertEqual` | `expect(...)`/`assert.equal` | `t.Errorf`/`t.Fatal`/`assert.*` | `assert_eq!`/`assert!`/`should` | `expect(...).to` | `assertEquals`/`assertThat` | `Assert.*`/`Should().*` | `EXPECT_*`/`ASSERT_*`（GTest）、`REQUIRE`/`CHECK`（Catch2）、`TEST_ASSERT_*`（CppUTest）、`assert`（C） | `assertEquals`/`assertThat`/`Truth`（Android）、`XCTAssertEqual`/`XCTAssertTrue`（iOS） |
+| 分层标签 | `@Tag` | `markers` | `describe` / project | build tag | `#[cfg(test)]` | `type: :request` | `@group` | `[Trait]` | GTest suite 名 / Catch2 `[tag]` | `@Category`（JUnit）/ XCTest test target 分组 |
+| 报告产物 | surefire / jacoco.xml | junit-xml / .coverage | junit / lcov.info | `-json` | junit | junit | junit / clover | trx / cobertura | GTest XML / Catch2 `-r xml` / lcov.info | Android JUnit XML / Xcode `.xcresult` / lcov |
 
 「单元测试用 E2E 实现」「跨服务集成用全 mock 单测」这类错配（维度 18），在各栈的表现形式不同但判定逻辑一致：看这条测试**实际启动了什么**，而不是看它在哪个目录里。
 
-> **警告：统计断言数禁止只 grep "assert" 前缀**。换算表"断言调用形态"行是各栈的完整形态——JVM 链式断言、MockMvc 的 `.andExpect()`、JS 的 `expect()`、Go 的 `t.Errorf` 都不含 "assert" 字样，只按前缀统计会大量漏计，导致把健康项目误报为"零断言"。统计前先按该行确认本栈的全部断言形态，必要时抽查人工复核。
+> **跨端/条件屏蔽的两点补充**：① 上表"测试框架"列未单列 Flutter/Dart（`flutter test`、`group`/`test`）与 React Native（Jest）——遇跨端项目按 JS/TS 列换算，RN 用 Jest、Flutter 用 `group`/`test` 形态，报告里注明换算依据。② "skip 语法"行里的编译期 `#if`、注释掉的注解/测试块属于**注释式停用**，不是运行时 skip——按 SKILL 第二步"flaky/skip 登记"口径单独计并注明，不与真 skip 混算（`GTEST_SKIP()` 才是运行期 skip）。
+
+> **警告：统计断言数禁止只 grep "assert" 前缀**。换算表"断言调用形态"行是各栈的完整形态——JVM 链式断言、MockMvc 的 `.andExpect()`、JS 的 `expect()`、Go 的 `t.Errorf`、C++ 的 `EXPECT_*`/`REQUIRE`、iOS 的 `XCTAssert*` 都不含小写 "assert" 前缀（大写不算），只按前缀统计会大量漏计，导致把健康项目误报为"零断言"。统计前先按该行确认本栈的全部断言形态，必要时抽查人工复核。
 
 ## 三、维度 → 证据源对照
 
@@ -104,9 +109,9 @@ CI 平台上的实际运行历史（绿/红、耗时趋势）通常**拿不到**
 | 6 失败诊断 | 断言库的 message 参数是否为空；参数化用例 id；自定义断言封装是否丢上下文 |
 | 7 代码质量 | 测试文件重复块、魔法数、单用例行数、helper 定义与调用点 |
 | 8 需求映射 | 测试名/注释中的需求编号；`docs/` 需求文档条目 vs 测试搜索命中 |
-| 9 分支异常 | 覆盖率报告的分支/行数据；错误码常量在测试中的出现次数 vs 定义次数 |
+| 9 分支异常 | 覆盖率报告的分支/行数据；错误码常量在测试中的出现次数 vs 定义次数。**无覆盖率产物时用替代证据源：契约文档端点清单 ↔ 测试搜索差集，照常判（结论可为有发现或未发现），不判"证据不可得"** |
 | 10 契约覆盖 | OpenAPI/proto/GraphQL schema 的端点清单 vs 测试中的路径字符串 |
-| 11 缺口审计 | 策略文档声明项逐条 grep 验证存在性；配置中启用但无产物的检查。**声明项查无时，用 `git log --all --diff-filter=D -- <path>` 反查是否曾存在后被删除——"写过又删且文档未同步"与"从未写过"严重度不同**，前者另记一条文档失同步 |
+| 11 缺口审计 | 策略文档声明项逐条 grep 验证存在性；配置中启用但无产物的检查。**声明项查无时，用 `git log --all --diff-filter=D -- "<path>"` 反查是否曾存在后被删除（`<path>` 只接受被审仓库内相对路径，作为 `--` 后的一个参数）——"写过又删且文档未同步"与"从未写过"严重度不同**，前者另记一条文档失同步 |
 | 12 数据代表性 | fixture 数据文件、测试内构造的数据（是否只有 happy path 值、边界值缺失） |
 | 13 数据合规 | fixture/`testdata/` 中的邮箱、手机号、身份证、token、私钥、真实域名；`.env.test` 是否含真凭据 |
 | 14 等价类边界 | 参数化表的数据分布；是否只有一组值；边界值（0/负数/MAX/空/超长）出现处 |
@@ -126,12 +131,14 @@ CI 平台上的实际运行历史（绿/红、耗时趋势）通常**拿不到**
 | 28 并行分片 | `--shard`/`parallel`/`xdist`/`-n` 配置；共享资源的并发冲突迹象（固定端口、固定库名） |
 | 29 环境依赖 | 测试启动脚本；`docker-compose.test.yml`；硬编码 host/port/path；local vs CI 差异 |
 | 30 报告趋势 | 报告产物是否归档；是否有历史目录；报告是否含用例级明细 |
-| 31 真执行过 | 报告产物时间戳 vs `git log` 最近提交时间；skip 清单；长期无变更的产物 |
+| 31 真执行过 | 只读 git 历史：产物路径最后一次提交是否早于被测路径最后一次提交（只改文档的提交不算触及被测路径；检出刷新的修改时间不得参与）；工作区未提交改动触及被测路径则进未决项；skip 清单；长期无变更的产物 |
 | 32 通过记录 | CI 配置的触发与阻断；产物中的版本/commit 字段；绕过门禁的痕迹（`[skip ci]`、force merge 记录） |
 | 33 覆盖率可信 | 覆盖率配置的阈值与排除项；报告口径字段；是否有变异测试/断言覆盖工具 |
 | 34 缺陷闭环 | 缺陷编号在测试中的引用；修复提交是否含测试；失败处置流程文档；测试债务登记 |
 
 ## 四、只读核验的边界
+
+**审计模式采用命令白名单制：仅下列手段可用，白名单之外的一切命令（含未列举的写操作、缓存清理、shell 重定向 `>`/`>>`、管道写文件）默认禁止**——禁止清单不是"清单之外即允许"，而是对高频误用的显式提醒。
 
 **允许**（不产生副作用）：
 
@@ -143,14 +150,14 @@ CI 平台上的实际运行历史（绿/红、耗时趋势）通常**拿不到**
 
 **禁止**（会让评审结论失真，且违反"不执行测试"）：
 
-- 运行任何测试命令：`npm test`、`pnpm test`、`yarn test`、`pytest`、`tox`、`nox`、`mvn test`、`gradle test`、`go test`、`cargo test`、`dotnet test`、`rspec`、`phpunit`、`playwright test`、`cypress run`
+- 运行任何测试命令：`npm test`、`pnpm test`、`yarn test`、`pytest`、`tox`、`nox`、`mvn test`、`gradle test`、`go test`、`cargo test`、`dotnet test`、`rspec`、`phpunit`、`playwright test`、`cypress run`、`ctest` / GTest 二进制、`./gradlew test`（Android）、`xcodebuild test` / `swift test`（iOS）、`make test`（C/嵌入式常见入口）
 - 带覆盖率开关的重跑（`--coverage`、`-cover`、`jacocoTestReport`）
 - 安装依赖（`npm install`、`pip install`、`bundle install`）、启动容器或服务、构建
 - 任何写操作：改配置、生成快照、`--updateSnapshot`、`--fix`
 
 **禁止（续）：测试枚举命令。** `pytest --collect-only` 会 **import 测试模块**，触发模块级代码——建连接、发请求、写临时文件、改全局状态都可能发生，既破坏只读，结果也不可信。`go test -list`、`rspec --dry-run` 同理。`jest --listTests` 虽然只读文件系统，但为纪律一致一并禁用。
 
-**替代做法**：用文件匹配按命名约定自己列（`**/*test*`、`**/*_test.py`、`**/*.spec.ts`、`**/*Test.java`），准确度足够且零副作用。这条**没有"仅在……时可用"的例外**——收益（一份文件清单）远小于风险。
+**替代做法**：用文件匹配按命名约定先列**候选**（`**/*test*`、`**/*_test.py`、`**/*.spec.ts`、`**/*.spec.js`、`**/*.spec.mjs`、`**/*.spec.cjs`、`**/*.spec.jsx`、`**/*Test.java`、`**/*Test.cpp`、`**/*Tests.swift`）。命中后必须再确认文件内有用例定义（测试文件数只认上文**统计口径**：文件内有用例定义），并排除 `vitest.config.*`、`tsconfig.vitest.*`、`docs/testing*`、`testdata/`、`test-utils/`。零副作用；收益（一份文件清单）远小于运行枚举命令的风险。
 
 若用户明确要求"跑一遍测试看看"，那超出本 skill 范围：先说清这里只做只读审计，再另行确认是否单独执行；执行结果不得回写进本次报告充当证据。
 
@@ -164,7 +171,7 @@ CI 平台上的实际运行历史（绿/红、耗时趋势）通常**拿不到**
 
 **3. 引用反查**：搜测试文件里 import/require 了该模块路径的地方（`from 'src/payment/refund'`、`import com.x.payment.RefundService`）。适用于测试按功能而非按路径组织、或一个测试覆盖多个模块的情况。
 
-**结果怎么用**：
+**结果怎么用**（先看下方三条命令的退出码：非零、或标准错误出现 `fatal: bad revision` 时，变更集停在未决项，写明 base 无法解析，不得进入「三条路径都为空」。只有退出码为 0 且路径列表确实为空，才算没有变更文件）：
 
 - 三条路径都为空 → **这是最重要的发现，不要跳过**。意味着这次改动没有任何测试与之对应，直接进缺口审计（维度 11）与假绿清单的前置检查。
 - 只命中 E2E 或只命中单测 → 记下层级分布，供维度 18（层级匹配）判断。
@@ -173,10 +180,10 @@ CI 平台上的实际运行历史（绿/红、耗时趋势）通常**拿不到**
 **命令**（只读）：
 ```bash
 git log --oneline -20
-git diff --name-only <base>..HEAD
-git show --stat <commit>
+git diff --name-only "<base>"..HEAD
+git show --stat "<commit>"
 ```
-变更集模式下要在报告头部写明 base 与 HEAD，否则读者无法复现"审的是哪一批改动"。
+`<base>`、`<commit>` 只接受一个修订名。这三条命令必须看退出码：非零、或标准错误出现 `fatal: bad revision` 时，变更集停在未决项，写明 base 无法解析，不得进入「三条路径都为空」。只有退出码为 0 且路径列表确实为空，才算没有变更文件。变更集模式下要在报告头部写明 base 与 HEAD，否则读者无法复现"审的是哪一批改动"。
 
 ## 六、证据可得性与缺失处理
 
@@ -186,7 +193,7 @@ git show --stat <commit>
 |---|---|---|
 | CI 平台历史（通过率、时长趋势、是否真拦过） | CI 平台网页、API | 维度 32 只能评"配置是否具备拦截能力"，**不能评"是否真的拦过"**；进未决项 |
 | 测试报告产物（junit xml、`test-results/`） | 仓库内、CI artifact | 维度 31 无法确认"真执行过"，只能评"是否存在可执行痕迹"；进未决项 |
-| 覆盖率产物（`lcov.info`、`coverage.xml`） | 仓库内、CI artifact、覆盖率服务 | **三态：从未配置覆盖率 → 维度 33 判"有发现，定 P1"**（零测量本身即失守）；**已配置但残缺（无阈值无门禁，或代码已变更而产物未更新——产物 mtime 早于最后一次触及被测路径的提交；代码未变时产物与代码对应，不算过期）→ 判"有发现，定 P2"**；**已配置且产物缺失 → 判"证据不可得"**（数字无法核真假），只能评"配置与口径是否合理"。与 dimensions.md/SKILL 口径一致，勿漂移。维度 9 退化为纯代码推断——**有独立替代证据源（契约文档 ↔ 测试搜索差集）时不失效** |
+| 覆盖率产物（`lcov.info`、`coverage.xml`） | 仓库内、CI artifact、覆盖率服务 | **三态（同格只留这一套，无产物不得再被「残缺」截走）：从未配置 → 维度 33 有发现，定 P1**（零测量本身即失守）；**已配置且有产物、但无阈值且无门禁 → 有发现，定 P2**；**已配置且无任何产物 → 证据不可得，计入失效**（数字无法核真假，只能评配置与口径是否合理）。**"代码已变更而产物未更新"不在此报 P2**，归维度 31 的版本不对应判定、按铁律 3 定级（被作为证据 P0，否则 P1）。判定只读 git 历史：产物路径最后一次提交早于被测路径最后一次提交（只改文档的提交不算触及被测路径）→ 不对应；工作区有未提交改动且触及被测路径 → 仍进未决项；检出刷新的修改时间不得参与。**只选维度 33、31 未入选时**：过期且被当作证据的覆盖率仍在 33 报，级别按铁律 3（被作为证据为 P0，否则 P1），注明「成因归 31，本次未审」，不把 31 算进恒等式。与 dimensions.md/SKILL 口径一致，勿漂移。维度 9 退化为纯代码推断——**有独立替代证据源（契约文档 ↔ 测试搜索差集）时不失效** |
 | 缺陷 / issue 系统 | 外部系统 | 维度 34 只能评"测试里是否引用了缺陷号"，不能评"每个缺陷是否回补了用例" |
 | 生产事故记录 | 外部系统 | 同上，进未决项 |
 
