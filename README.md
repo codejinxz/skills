@@ -10,6 +10,7 @@ AI 编码会话最大的风险不是「不会写代码」，而是「假装写�
 - **按风险分档** —— 默认不做全量：开工先判档（定向 / 升级 / 全量），省略的检查项必须逐条写进「降档与跳过项」，不允许不声不响地少审。
 - **四态结论** —— 按全维口径评的每一项必须落到四种状态之一：有发现 / 未发现 / 不适用（附依据）/ 证据不可得（写明缺什么才能确认）。不接受「大概没问题」。
 - **证据强制** —— 计入统计的结论必须可追溯到 `文件:行号` 加代码片段，或一条可重跑的命令；无锚陈述一律进「待核实」区，不计入统计。
+- **事实与推断分家** —— 需求分析里读到的事实、推断、假设、待确认项分别登记并标置信度；不把推断写成事实，不拿想象填缺口。
 - **锚点与账本** —— 对代码的理解必须挂在生成时的 `anchor_commit` 上，覆盖状态按 10 维四态闭合（`已覆盖 + 部分覆盖 + 未懂 + 不适用 = 10`）；半张图必须明示半张，禁止包装成全图。
 - **注释只写是什么/为什么** —— 章节号、`需求：`、作者日期、变更与评审过程不进代码注释；出处写 commit message，改动用 Git 找回。
 
@@ -17,7 +18,7 @@ AI 编码会话最大的风险不是「不会写代码」，而是「假装写�
 
 面向 AI 编码会话的**技能包（Skill）集合**。每个技能是一份结构化的操作规范：定义触发条件、工作流程、产出格式与边界，让 AI 在特定任务上从「凭感觉发挥」转为「按流程执行」。
 
-当前收录五个技能，分别覆盖**项目摸底**、**代码评审**、**测试工程**、**提示词工程**与**代码注释规范**。
+当前收录六个技能，分别覆盖**项目摸底**、**代码评审**、**测试工程**、**提示词工程**、**代码注释规范**与**需求拆解**。
 
 ## 技能一览
 
@@ -28,6 +29,7 @@ AI 编码会话最大的风险不是「不会写代码」，而是「假装写�
 | [`write-prompt`](write-prompt/SKILL.md) | Prompt 工程师工作流，补齐目标、上下文、约束、完成标准四要素 | 「帮我写个 prompt」「把需求变成给 AI 的指令」 | 结构化、可审查的 Prompt（Goal / Context / Constraints / Done when） |
 | [`project-map`](project-map/SKILL.md) | 项目摸底：对任意代码库做结构化只读探索，产出带版本锚点与覆盖账本的项目地图，只画地图不改业务代码 | 「帮我了解这个项目」「接手这个项目」「更新项目地图」 | `docs/项目地图.md`（摸底画像、模块地图、主链路数据流、风险区清单、阅读清单、未懂清单、10 维覆盖账本）+ 更新记录 |
 | [`code-comment-standard`](code-comment-standard/SKILL.md) | 代码注释规范执行器：注释只写「是什么/为什么」，骨架固定，附三份等价初筛脚本 | 「按注释规范写代码」「清理存量注释」「注释里怎么有需求号」「Javadoc 太啰嗦」 | 规范注释（`/** @param @return */` + 具体语义）+ 仅含注释改动的 diff；`comment_lint` 初筛报告（需人工复核） |
+| [`requirement-analysis`](requirement-analysis/SKILL.md) | 需求分析与拆解：把需求卡 / 一句话结合项目代码与历史文档，拆成可验收的需求条目与开发任务 | 「拆需求」「需求分析」「评审需求卡」「把需求变成任务」 | 需求拆解文档（结论先行、落地位置、拆句、事实/推断分家、REQ 表、口径对比、确认清单、WBS、测试矩阵、DoD），按核心 / 中等 / 大三档深度 |
 
 ### code-reviewer
 
@@ -73,10 +75,10 @@ AI 编码会话最大的风险不是「不会写代码」，而是「假装写�
 第 1–2 步 目的与规模   目的决定主链路条数；文件数或 LOC 任一越档即取更高一档
 第 3–4 步 画像与三张图 摸底画像表 · 模块地图 · 主链路数据流 · 风险区清单
 第 5 步  门禁         7 道质检：漂移 / 证据抽验 / 账本核算 / 未懂归位 / 降级 / 输出纪律 / 验收
-第 6 步  落盘         写 docs/项目地图.md；回访只追加更新记录，不重画全图
+第 6 步  落盘         写 docs/项目地图.md；回访只追加结论式更新记录，不重画全图、不堆行号补丁
 ```
 
-三条硬约束：**锚点强制**（没有 `anchor_commit` 的地图只能算草稿）、**四态闭合**（10 维账本合计必须为 10）、**未懂归位**（没有证据支撑的结论进「未懂清单」，不许留在正文装懂）。
+硬约束：**锚点强制**（没有 `anchor_commit` 的地图只能算草稿）· **符号为主、行号为辅**（行号只是快照，回访按符号名定位：行号漂了就地更新，符号改名 / 删除 / 移走才判 STALE）· **四态闭合**（10 维账本合计必须为 10）· **未懂归位**（没有证据支撑的结论进「未懂清单」，不许留在正文装懂）· **导览优先**（头部「先读这里」+ 章节锚点目录，当前有效在前、历史沉淀到附录）。
 
 - `references/dimensions.md` — 10 维检查点、目的→维度映射、覆盖账本四态定义
 - `references/discovery.md` — 只读探测清单、命令白名单/黑名单、配置与凭据处理
@@ -118,6 +120,31 @@ node   scripts/comment_lint.mjs <路径> [--ignore 规则名 ...]
 - `references/checklist.md` — 提交前自检与改写 diff 核对表
 - `scripts/comment_lint.py` / `.js` / `.mjs` — 三份等价初筛脚本（Python / Node CJS / Node ESM）
 
+### requirement-analysis
+
+把只言片语的需求，结合项目代码与历史文档，拆成**可执行、可验收**的需求条目与开发任务：先盘点事实，再拆句、列需求、给口径、划范围、拆任务，最后按深度档位落成一份需求文档。**分析只依赖实际读到的材料，不编造项目事实。**
+
+```text
+核心档  一句话 / 单点小改           结论 · 落地位置 · 拆句 · 事实 · REQ · 范围 · DoD · 关键追问
+中等档  新导出 / 新页面 / 跨 2–3 处  + 口径对比 · 模糊点 · 确认清单 · 假设 · 方案 · WBS · 测试矩阵 · 风险
+大档    跨模块 / 写回 / 删数据       19 节全量 + 附录 A/B
+```
+
+两条硬约束：**事实与推断分家**（读到的代码事实、推断、假设、待确认项分别登记，推断标置信度）· **不覆盖、不编造**（输出位置取自 prompt / 项目规则 / 用户，目标文件已存在就停下报告；取不到的数据写「待抽样」，缺失材料如实列缺什么）。当需求描述的现状与代码不符时，定位成「核验 / 口径对齐」型需求，不照抄旧描述，也不为凑任务编造改动。
+
+骨架由脚本生成，占位符人工填（脚本只生成一次空骨架，已存在则拒绝覆盖）：
+
+```bash
+python scripts/scaffold.py --tier core|mid|full --out <目标文件>
+python scripts/scaffold.py --list   # 看各档含哪些节
+```
+
+- `references/template.md` — 19 节骨架与三档深度名单（模板唯一来源）
+- `references/checklist.md` — 交付前质量门，按〔中〕〔大〕标注对应档位
+- `references/project-profile.template.md` — 项目配置模板：路径、词表、字段等定位信息
+- `references/pitfalls.template.md` — 高发坑清单模板，仅作检索线索，回代码确认后才写进结论
+- `scripts/scaffold.py` — 从 `template.md` 生成骨架，目标文件已存在则拒绝覆盖
+
 ## 目录结构
 
 ```
@@ -136,11 +163,15 @@ skills/
 │  ├─ SKILL.md
 │  ├─ references/
 │  └─ scripts/
+├─ requirement-analysis/
+│  ├─ SKILL.md
+│  ├─ references/
+│  └─ scripts/
 └─ write-prompt/
    └─ SKILL.md
 ```
 
-每个技能目录以 `SKILL.md` 为入口（YAML frontmatter 提供 `name` 与 `description` 供检索与触发），`references/` 存放按需加载的细则，避免主文件膨胀；`scripts/` 存放可直接运行的辅助脚本（`code-reviewer` 的骨架生成与汇总校验、`code-comment-standard` 的注释初筛）。
+每个技能目录以 `SKILL.md` 为入口（YAML frontmatter 提供 `name` 与 `description` 供检索与触发），`references/` 存放按需加载的细则，避免主文件膨胀；`scripts/` 存放可直接运行的辅助脚本（`code-reviewer` 的骨架生成与汇总校验、`code-comment-standard` 的注释初筛、`requirement-analysis` 的需求文档骨架）。
 
 ## 安装
 
@@ -148,7 +179,7 @@ skills/
 
 ```bash
 git clone https://github.com/codejinxz/skills.git
-cp -r skills/code-reviewer skills/test-engineer skills/write-prompt skills/project-map skills/code-comment-standard ~/.agents/skills/
+cp -r skills/code-reviewer skills/test-engineer skills/write-prompt skills/project-map skills/code-comment-standard skills/requirement-analysis ~/.agents/skills/
 ```
 
 部分客户端同时支持项目级安装：把技能目录放到项目内的 `.agents/skills/`，仅对当前项目生效。具体路径以所使用客户端的文档为准。

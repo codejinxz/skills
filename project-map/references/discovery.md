@@ -76,7 +76,7 @@ git diff --name-status <anchor_commit>..HEAD
 git log --oneline <anchor_commit>..HEAD
 ```
 
-对 `diff` 命中的每个文件，在地图中搜索其路径或符号名；命中的结论标 `STALE`，只重验这些项。不得因为"改动看起来很小"跳过这一步。
+对 `diff` 命中的每个文件，**先从 hunk（`git diff -U0`）看出变化的符号名，再到地图正文搜这些符号**；符号仍在、只是行号变了就就地更新行号、结论不判 STALE，符号改名/删除/移走才标 `STALE` 并重验。不得逐字搜旧行号逐个改，也不得因为"改动看起来很小"跳过这一步。
 
 ## 证据可得性预判
 
