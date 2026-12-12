@@ -1,10 +1,14 @@
 # Skills
 
-## 为什么需要这套 Skills？
+面向 AI 编码会话的技能包集合：把资深评审员、测试工程师、接手维护者与规范维护者的判断纪律，固化成 AI 可执行的流程。六个技能覆盖**项目摸底、代码评审、测试工程、需求拆解、提示词工程、代码注释规范**。
+
+每个技能是独立目录，入口是 `SKILL.md`——触发条件、工作流程、产出格式与边界都在那里。**本 README 只做索引，细则以各 `SKILL.md` 为准。**
+
+## 为什么需要
 
 AI 编码会话最大的风险不是「不会写代码」，而是「假装写了代码」——永真断言、被注释掉的断言、mock 掉被测逻辑、用 `skip` 掩盖 flaky、门禁被 `|| true` 架空、注释里写着代码里并不存在的机制。这类问题不会让构建变红，只会让「全绿」失去意义，而通用 Prompt 无法系统性地堵住它们。
 
-本仓库把资深评审员、测试工程师、接手维护者与代码规范维护者的**判断纪律**，固化为 AI 必须遵守的执行契约：
+本仓库把这些判断纪律固化为 AI 必须遵守的执行契约：
 
 - **只审不改** —— 审查阶段禁止修改目标仓库的任何文件，杜绝「边修边自批」；修复是另一个任务，不能并进审查流程。
 - **按风险分档** —— 默认不做全量：开工先判档（定向 / 升级 / 全量），省略的检查项必须逐条写进「降档与跳过项」，不允许不声不响地少审。
@@ -14,136 +18,61 @@ AI 编码会话最大的风险不是「不会写代码」，而是「假装写�
 - **锚点与账本** —— 对代码的理解必须挂在生成时的 `anchor_commit` 上，覆盖状态按 10 维四态闭合（`已覆盖 + 部分覆盖 + 未懂 + 不适用 = 10`）；半张图必须明示半张，禁止包装成全图。
 - **注释只写是什么/为什么** —— 章节号、`需求：`、作者日期、变更与评审过程不进代码注释；出处写 commit message，改动用 Git 找回。
 
-## 这是什么
-
-面向 AI 编码会话的**技能包（Skill）集合**。每个技能是一份结构化的操作规范：定义触发条件、工作流程、产出格式与边界，让 AI 在特定任务上从「凭感觉发挥」转为「按流程执行」。
-
-当前收录六个技能，分别覆盖**项目摸底**、**代码评审**、**测试工程**、**提示词工程**、**代码注释规范**与**需求拆解**。
-
 ## 技能一览
 
 | 技能 | 定位 | 典型触发 | 产出物 |
 |---|---|---|---|
 | [`code-reviewer`](code-reviewer/SKILL.md) | 按风险分档的评审编排器：默认档只审变更 diff + 验证闭环，升级档才加测试轨，显式全量档才做 32 维系统评审，只审不改 | 「审这次改动」「diff 评审」「上线前审查」「全量代码体检」 | 默认/升级档：定向评审报告（diff 覆盖闭环、验证命令与结果、降档与跳过项）；全量档：`00-评审汇总.md`（32 维映射表、恒等式校验、Top 10、整改路线）+ 子报告，P0–P3 分级且每条附 `文件:行号` |
 | [`test-engineer`](test-engineer/SKILL.md) | 测试工程师双模式：审计现有测试是否可信 / 主动设计并执行测试 | 「测试质量怎么样」「帮我测测这些接口」「压测一下」 | 审计：体检报告 + 假绿清单 + 就绪度判定；主动测试：用例矩阵 + 执行证据 + 缺陷清单 + RPS/P95 基线 |
-| [`write-prompt`](write-prompt/SKILL.md) | Prompt 工程师工作流，补齐目标、上下文、约束、完成标准四要素 | 「帮我写个 prompt」「把需求变成给 AI 的指令」 | 结构化、可审查的 Prompt（Goal / Context / Constraints / Done when） |
+| [`write-prompt`](write-prompt/SKILL.md) | Prompt 工程师工作流：三种模式 × 两档流程深度——生成 / 优化 / 体检，轻量档只过三条硬检查，标准档才走完整自检；跨语言跨领域通用，硬约束是不编造路径、命令、工具名 | 「帮我写个 prompt」「优化这段 prompt」「看看这个 prompt 有什么问题」「把需求变成给 AI 的指令」 | 生成：完整 prompt；优化：诊断表 + 改后 prompt + 改动说明；体检：阻塞 / 建议 / 可忽略三段清单 |
 | [`project-map`](project-map/SKILL.md) | 项目摸底：对任意代码库做结构化只读探索，产出带版本锚点与覆盖账本的项目地图，只画地图不改业务代码 | 「帮我了解这个项目」「接手这个项目」「更新项目地图」 | `docs/项目地图.md`（摸底画像、模块地图、主链路数据流、风险区清单、阅读清单、未懂清单、10 维覆盖账本）+ 更新记录 |
 | [`code-comment-standard`](code-comment-standard/SKILL.md) | 代码注释规范执行器：注释只写「是什么/为什么」，骨架固定，附三份等价初筛脚本 | 「按注释规范写代码」「清理存量注释」「注释里怎么有需求号」「Javadoc 太啰嗦」 | 规范注释（`/** @param @return */` + 具体语义）+ 仅含注释改动的 diff；`comment_lint` 初筛报告（需人工复核） |
 | [`requirement-analysis`](requirement-analysis/SKILL.md) | 需求分析与拆解：把需求卡 / 一句话结合项目代码与历史文档，拆成可验收的需求条目与开发任务 | 「拆需求」「需求分析」「评审需求卡」「把需求变成任务」 | 需求拆解文档（结论先行、落地位置、拆句、事实/推断分家、REQ 表、口径对比、确认清单、WBS、测试矩阵、DoD），按核心 / 中等 / 大三档深度 |
 
-### code-reviewer
+## 按场景选技能
 
-默认按风险分档，不默认全量：开工先判档，用一行说明档位与理由（汇总头部与回复首行）。**流程内不存在修复环节**，产出随档位不同。
+| 你要做的事 | 用哪个 | 要点 |
+|---|---|---|
+| 刚接手陌生仓库，先看清结构 | [`project-map`](project-map/SKILL.md) | 产出带 `anchor_commit` 的地图，可增量回访，不必重画 |
+| 手上有改动 / PR，只审这次 diff | [`code-reviewer`](code-reviewer/SKILL.md)（默认档） | 变更定向 + 三类验证闭环，不写 32 维映射 |
+| 上线前系统体检，或明确要 32 维 | [`code-reviewer`](code-reviewer/SKILL.md)（全量档） | 需显式要求才进入；产出汇总 + 子报告 + Top 10 |
+| 不确定现有测试能不能信 | [`test-engineer`](test-engineer/SKILL.md)（审计） | 34 维体检 + 假绿清单 + 就绪度判定 |
+| 想主动验证接口、越权、性能 | [`test-engineer`](test-engineer/SKILL.md)（主动测试） | 自己出用例并实际执行，给 RPS/P95 基线 |
+| 需求卡模糊，要拆成可验收任务 | [`requirement-analysis`](requirement-analysis/SKILL.md) | 三档深度；事实 / 推断 / 假设分家 |
+| 要规范注释或清理存量注释 | [`code-comment-standard`](code-comment-standard/SKILL.md) | 固定骨架 + 三份等价初筛脚本 |
+| 要写 / 优化 / 体检一段 prompt | [`write-prompt`](write-prompt/SKILL.md) | 三模式两档；不编造路径、命令、工具名 |
 
-```text
-开工第一步：判档（一行写进汇总头部，回复也先说这一句）
-├─ 默认档   只审本次变更 diff（按项目 VCS 取）+ 三类验证：语法/类型检查、selfcheck、关键回归
-├─ 升级档   默认档 + 第 2 轨（首轮有 P1 才启动，优先白盒/集成测试，两轨按证据源分工）
-└─ 全量档   用户显式要求才走 32 维：多代理并行（≤ 6）+ 维度映射 + 恒等式 + 真实性抽验
-```
+## 组合用法
 
-档位标签由升级信号决定（删除、金额、类型判定、鉴权、并发、跨系统契约，或 > 800 行 / 多子系统，命中任一即升级档）；**第二轨是否启动只看首轮有没有 P1**——升级档但首轮无 P1 时仍写「升级档·无第二轨」。默认档/升级档省略的检查项（32 维映射、P3 长清单、第二份报告）必须在「降档与跳过项」里逐条列出，静默打折不允许。
-
-全程只读：完成标准包含用 `git status` 确认目标仓库没有任何改动；P0/P1 给「复验命令 + 通过标准 + 状态」，修复另开任务，不把「已建议修复」写成「已修复」。
-
-- `references/dimensions.md` — 32 个评审维度与「按代码类型选重点维度」，供默认档裁剪检查点
-- `references/templates.md` — 轻量档报告、升级档测试轨、全量档子报告与汇总骨架
-- `scripts/scaffold.py` — 从 `templates.md` 提取骨架落盘，agent 只填槽位，模板不留副本
-- `scripts/check_summary.py` — 全量档 32 维映射表的机械校验：维度齐全、四态可识别、恒等式闭合（不判结论真伪）
-
-### test-engineer
-
-两种被需要的方式：**审计**（判断现有测试值不值得信任，产出测试体检报告、假绿清单、就绪度判定，34 维）与**主动测试**（黑盒接口测试、白盒单元测试、性能压测、安全探测，自己出用例并实际执行）。两模式可混合：先审计摸底，再对缺口做主动验证。
-
-- `references/discovery.md` — 项目与测试资产发现
-- `references/dimensions.md` — 34 个审计维度
-- `references/selection.md` — 测试策略选取
-- `references/active-testing.md` — 主动测试执行纪律
-- `references/antipatterns.md` — 假绿与无效测试的典型反模式
-- `references/templates.md` — 报告模板
-
-### write-prompt
-
-通过多轮追问收集四要素（Goal / Context / Constraints / Done when），把模糊需求转化为结构化、可执行、可审查的 Prompt。原则是**先盘点已知信息再追问**，过度追问是用户放弃这类工作流的第一原因。
-
-### project-map
-
-把「探索一个代码库」从一次性聊天，变成**带版本锚点、证据可回查、可增量回访**的落盘文档。它回答的不是「这项目大概是什么」，而是「我已经验证到哪一步、还有哪一步没证据」。
+前一步的产出常是后一步的输入，可以按这条链路串起来：
 
 ```text
-第 0 步  判定模式     无地图 → 新摸底 / 有锚点 → 回访（先漂移检测）/ 缺锚点 → 降级草稿
-第 1–2 步 目的与规模   目的决定主链路条数；文件数或 LOC 任一越档即取更高一档
-第 3–4 步 画像与三张图 摸底画像表 · 模块地图 · 主链路数据流 · 风险区清单
-第 5 步  门禁         7 道质检：漂移 / 证据抽验 / 账本核算 / 未懂归位 / 降级 / 输出纪律 / 验收
-第 6 步  落盘         写 docs/项目地图.md；回访只追加结论式更新记录，不重画全图、不堆行号补丁
+接手陌生项目   project-map  →  code-reviewer（默认档）  →  test-engineer（审计）
+需求落地       requirement-analysis  →  实现  →  code-reviewer（升级档）  →  test-engineer（补测）
+上线前把关     code-reviewer（全量档）  →  test-engineer（主动测试）  →  project-map（回访更新）
+代码交付阶段   write-prompt  →  code-comment-standard（写代码时同步注释）
 ```
 
-硬约束：**锚点强制**（没有 `anchor_commit` 的地图只能算草稿）· **符号为主、行号为辅**（行号只是快照，回访按符号名定位：行号漂了就地更新，符号改名 / 删除 / 移走才判 STALE）· **四态闭合**（10 维账本合计必须为 10）· **未懂归位**（没有证据支撑的结论进「未懂清单」，不许留在正文装懂）· **导览优先**（头部「先读这里」+ 章节锚点目录，当前有效在前、历史沉淀到附录）。
+## 安装
 
-- `references/dimensions.md` — 10 维检查点、目的→维度映射、覆盖账本四态定义
-- `references/discovery.md` — 只读探测清单、命令白名单/黑名单、配置与凭据处理
-- `references/templates.md` — 地图模板、子代理派发模板、回访更新记录格式
-- `references/antipatterns.md` — 17 类假地图反模式与修正方式
-- `references/quality-gates.md` — 漂移检测、证据抽验、账本核算、交付验收清单
+技能以目录形式分发，放进所用 Agent 客户端的技能目录即可被识别。
 
-地图可作为 `code-reviewer` 的评审基准来源（成文契约要点 → 契约摘录，风险区清单 → 高风险区，未懂清单 → 待核实区），但地图的覆盖状态不是评审结论：**「部分覆盖」「未懂」都不等于「未发现」**。
-
-### code-comment-standard
-
-把「写注释」从自由发挥变成可执行、可自检的规范：注释只说明**代码是什么、为什么**，不记录**需求从哪来、改动怎么走**。写作标准为主（生成代码时同步产出规范注释），改写工具为辅（只在被要求清理存量注释时启用），两者共用同一套铁律，不开两套口径。
-
-```text
-/**                                          ← 骨架恒定，只换槽位内容
-* @param 用户ID，必填且为正整数
-* @return 脱敏后的用户信息；不存在时返回 null
-*/
-```
-
-九条铁律的要点：**不叙过程**（章节号、`需求：`、作者日期、变更历史、评审意见）· **只写非显然且可验证**（WHY 里的行为断言必须逐字对上代码，对不上就降级为只写「是什么」，写错比不写更糟）· **参数块唯一形态**（无参删 `@param`、无返回删 `@return`，不留空标签、不写「无」占位）· **极简**（摘要 ≤ 1 行、WHY ≤ 1 句，不堆 `@example`/`@see`/`@since`）· **风格分层**（`//` 还是 `/** */`、中文还是英文跟随文件既有风格，标签骨架以规范为准）· **签名同步**（不留 stale comment）· **改写只动注释**（diff 只落在注释上）· **异常写进描述**（不新增 `@throws`）· **参数名开关**（跑 doclint / IDE 签名校验时切 `@param 形参名 语义`，整文件统一）。
-
-跨语言靠**三层模型**：内核（九条铁律）与语义骨架跨语言不变，只换适配层——注释载体、标签词表、形参名呈现、缩进对齐、工具链约束。已覆盖 Java/Kotlin、JS/TS、Python、Go、Rust、C#、PHP、C/C++、Swift、Ruby、SQL/Shell，并给出新增语言的扩展流程与无工具链兜底形态。
-
-存量注释可先用三份等价脚本初筛，规则与输出一致，按环境任选其一：
+**方式一：从 Release 下载**（推荐）——每次发行附各技能的可解压包，包内为 `<技能名>/` 顶层目录，可并排解压：
 
 ```bash
-python scripts/comment_lint.py  <路径> [--ignore 规则名 ...]
-node   scripts/comment_lint.js  <路径> [--ignore 规则名 ...]
-node   scripts/comment_lint.mjs <路径> [--ignore 规则名 ...]
+unzip code-reviewer.zip -d ~/.agents/skills/
 ```
 
-退出码 0 无命中 / 1 有命中 / 2 路径错误或跳扫；`--ignore` 可多次出现，按规则名豁免本次运行。**脚本只做文本匹配、不判语义，也不扫 Markdown，退出码 0 ≠ 注释合格**——逐行复述、槽位是否贴切、是否编造 WHY 仍需人工复核，不是 pass/fail 门禁。
-
-- `references/templates.md` — 骨架基准与无返回值 / 多参 / 覆写 / 类字段变体
-- `references/languages.md` — 三层模型、11 种语言的最小正确形态、新增语言扩展流程
-- `references/anti-patterns.md` — 过程性注释与空泛描述的反模式对照
-- `references/examples.md` — 9 组 BEFORE/AFTER 语料
-- `references/checklist.md` — 提交前自检与改写 diff 核对表
-- `scripts/comment_lint.py` / `.js` / `.mjs` — 三份等价初筛脚本（Python / Node CJS / Node ESM）
-
-### requirement-analysis
-
-把只言片语的需求，结合项目代码与历史文档，拆成**可执行、可验收**的需求条目与开发任务：先盘点事实，再拆句、列需求、给口径、划范围、拆任务，最后按深度档位落成一份需求文档。**分析只依赖实际读到的材料，不编造项目事实。**
-
-```text
-核心档  一句话 / 单点小改           结论 · 落地位置 · 拆句 · 事实 · REQ · 范围 · DoD · 关键追问
-中等档  新导出 / 新页面 / 跨 2–3 处  + 口径对比 · 模糊点 · 确认清单 · 假设 · 方案 · WBS · 测试矩阵 · 风险
-大档    跨模块 / 写回 / 删数据       19 节全量 + 附录 A/B
-```
-
-两条硬约束：**事实与推断分家**（读到的代码事实、推断、假设、待确认项分别登记，推断标置信度）· **不覆盖、不编造**（输出位置取自 prompt / 项目规则 / 用户，目标文件已存在就停下报告；取不到的数据写「待抽样」，缺失材料如实列缺什么）。当需求描述的现状与代码不符时，定位成「核验 / 口径对齐」型需求，不照抄旧描述，也不为凑任务编造改动。
-
-骨架由脚本生成，占位符人工填（脚本只生成一次空骨架，已存在则拒绝覆盖）：
+**方式二：从源码复制**：
 
 ```bash
-python scripts/scaffold.py --tier core|mid|full --out <目标文件>
-python scripts/scaffold.py --list   # 看各档含哪些节
+git clone https://github.com/codejinxz/skills.git
+cp -r skills/code-reviewer skills/test-engineer skills/write-prompt \
+      skills/project-map skills/code-comment-standard skills/requirement-analysis \
+      ~/.agents/skills/
 ```
 
-- `references/template.md` — 19 节骨架与三档深度名单（模板唯一来源）
-- `references/checklist.md` — 交付前质量门，按〔中〕〔大〕标注对应档位
-- `references/project-profile.template.md` — 项目配置模板：路径、词表、字段等定位信息
-- `references/pitfalls.template.md` — 高发坑清单模板，仅作检索线索，回代码确认后才写进结论
-- `scripts/scaffold.py` — 从 `template.md` 生成骨架，目标文件已存在则拒绝覆盖
+部分客户端同时支持项目级安装：把技能目录放到项目内的 `.agents/skills/`，仅对当前项目生效。具体路径以所使用客户端的文档为准。
 
 ## 目录结构
 
@@ -168,21 +97,12 @@ skills/
 │  ├─ references/
 │  └─ scripts/
 └─ write-prompt/
-   └─ SKILL.md
+   ├─ SKILL.md
+   ├─ references/
+   └─ scripts/
 ```
 
-每个技能目录以 `SKILL.md` 为入口（YAML frontmatter 提供 `name` 与 `description` 供检索与触发），`references/` 存放按需加载的细则，避免主文件膨胀；`scripts/` 存放可直接运行的辅助脚本（`code-reviewer` 的骨架生成与汇总校验、`code-comment-standard` 的注释初筛、`requirement-analysis` 的需求文档骨架）。
-
-## 安装
-
-技能以目录形式分发，放进所用 Agent 客户端的技能目录即可被识别：
-
-```bash
-git clone https://github.com/codejinxz/skills.git
-cp -r skills/code-reviewer skills/test-engineer skills/write-prompt skills/project-map skills/code-comment-standard skills/requirement-analysis ~/.agents/skills/
-```
-
-部分客户端同时支持项目级安装：把技能目录放到项目内的 `.agents/skills/`，仅对当前项目生效。具体路径以所使用客户端的文档为准。
+`SKILL.md` 是入口与唯一真相（YAML frontmatter 提供 `name` 与 `description` 供检索与触发）；`references/` 是可按需加载的细则，避免主文件膨胀；`scripts/` 是可直接运行的辅助脚本——评审骨架与汇总校验、注释初筛、需求文档骨架、prompt 初筛。
 
 ## 设计约定
 
@@ -191,6 +111,15 @@ cp -r skills/code-reviewer skills/test-engineer skills/write-prompt skills/proje
 - **降档可见**：子代理失败、覆盖从深审降为快扫，都必须写进报告；降档允许，静默打折不允许。
 - **产出落盘**：报告写入指定目录而非仅停留在对话中。
 - **可回访**：落盘文档必须带版本锚点与覆盖账本，回访按漂移检测增量更新，不整篇重画。
+
+## 版本与发行
+
+当前 **v1.4.0**，六个技能各附一个可解压包。
+
+- [最新发行](https://github.com/codejinxz/skills/releases/latest)
+- [全部版本与变更](https://github.com/codejinxz/skills/releases)
+
+版本号遵循语义化：新增技能或技能内新增能力 → minor；规则修正与口径对齐 → patch。
 
 ## 许可
 
