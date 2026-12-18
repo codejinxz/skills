@@ -26,7 +26,7 @@ AI 编码会话最大的风险不是「不会写代码」，而是「假装写�
 | [`test-engineer`](test-engineer/SKILL.md) | 测试工程师双模式：审计现有测试是否可信 / 主动设计并执行测试 | 「测试质量怎么样」「帮我测测这些接口」「压测一下」 | 审计：体检报告 + 假绿清单 + 就绪度判定；主动测试：用例矩阵 + 执行证据 + 缺陷清单 + RPS/P95 基线 |
 | [`write-prompt`](write-prompt/SKILL.md) | Prompt 工程师工作流：三种模式 × 两档流程深度——生成 / 优化 / 体检，轻量档只过三条硬检查，标准档才走完整自检；跨语言跨领域通用，硬约束是不编造路径、命令、工具名 | 「帮我写个 prompt」「优化这段 prompt」「看看这个 prompt 有什么问题」「把需求变成给 AI 的指令」 | 生成：完整 prompt；优化：诊断表 + 改后 prompt + 改动说明；体检：阻塞 / 建议 / 可忽略三段清单 |
 | [`project-map`](project-map/SKILL.md) | 项目摸底：对任意代码库做结构化只读探索，产出带版本锚点与覆盖账本的项目地图，只画地图不改业务代码 | 「帮我了解这个项目」「接手这个项目」「更新项目地图」 | `docs/项目地图.md`（摸底画像、模块地图、主链路数据流、风险区清单、阅读清单、未懂清单、10 维覆盖账本）+ 更新记录 |
-| [`code-comment-standard`](code-comment-standard/SKILL.md) | 代码注释规范执行器：注释只写「是什么/为什么」，骨架固定，附三份等价初筛脚本 | 「按注释规范写代码」「清理存量注释」「注释里怎么有需求号」「Javadoc 太啰嗦」 | 规范注释（`/** @param @return */` + 具体语义）+ 仅含注释改动的 diff；`comment_lint` 初筛报告（需人工复核） |
+| [`code-comment-standard`](code-comment-standard/SKILL.md) | 代码注释规范执行器：注释只写「是什么/为什么」，骨架固定；项目注释规则文件优先（`comment-style.md` / `AGENTS.md` 注释节），未命中才用通用默认；附三份等价初筛脚本 | 「按注释规范写代码」「清理存量注释」「注释里怎么有需求号」「Javadoc 太啰嗦」 | 规范注释（`/** @param @return */` + 具体语义）+ 仅含注释改动的 diff；`comment_lint` 初筛报告（需人工复核） |
 | [`requirement-analysis`](requirement-analysis/SKILL.md) | 需求分析与拆解：把需求卡 / 一句话结合项目代码与历史文档，拆成可验收的需求条目与开发任务 | 「拆需求」「需求分析」「评审需求卡」「把需求变成任务」 | 需求拆解文档（结论先行、落地位置、拆句、事实/推断分家、REQ 表、口径对比、确认清单、WBS、测试矩阵、DoD），按核心 / 中等 / 大三档深度 |
 | [`sql-expert`](sql-expert/SKILL.md) | SQL 编写与优化：先确认方言、表结构与数据规模，再写 / 改 / 审 SQL、DDL、DML、索引与迁移脚本，写操作用交付硬门把关 | 「写个 SQL」「改这段 SQL」「建表 / 加索引」「排查慢 SQL」「写迁移脚本」 | SQL 文本 + 依据 + 使用要点（参数化、影响行数、事务、空结果口径、执行计划验证）+ 风险与回退标注，附自检表 |
 
@@ -40,7 +40,7 @@ AI 编码会话最大的风险不是「不会写代码」，而是「假装写�
 | 不确定现有测试能不能信 | [`test-engineer`](test-engineer/SKILL.md)（审计） | 34 维体检 + 假绿清单 + 就绪度判定 |
 | 想主动验证接口、越权、性能 | [`test-engineer`](test-engineer/SKILL.md)（主动测试） | 自己出用例并实际执行，给 RPS/P95 基线 |
 | 需求卡模糊，要拆成可验收任务 | [`requirement-analysis`](requirement-analysis/SKILL.md) | 三档深度；事实 / 推断 / 假设分家 |
-| 要规范注释或清理存量注释 | [`code-comment-standard`](code-comment-standard/SKILL.md) | 固定骨架 + 三份等价初筛脚本 |
+| 要规范注释或清理存量注释 | [`code-comment-standard`](code-comment-standard/SKILL.md) | 固定骨架；项目注释规则文件优先（`comment-style.md` / `AGENTS.md` 注释节），再回落通用默认；三份等价初筛脚本 |
 | 要写 / 优化 / 体检一段 prompt | [`write-prompt`](write-prompt/SKILL.md) | 三模式两档；不编造路径、命令、工具名 |
 | 要写 / 改 / 审 SQL，或排查慢 SQL | [`sql-expert`](sql-expert/SKILL.md) | 先确认方言、表结构与数据规模；写操作过确认 / 回滚 / 影响面硬门 |
 
@@ -119,7 +119,7 @@ skills/
 
 ## 版本与发行
 
-当前 **v1.5.0**，七个技能各附一个可解压包。
+当前 **v1.5.1**，七个技能各附一个可解压包。
 
 - [最新发行](https://github.com/codejinxz/skills/releases/latest)
 - [全部版本与变更](https://github.com/codejinxz/skills/releases)
