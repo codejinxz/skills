@@ -33,7 +33,7 @@ RULES = [
     ("章节号", re.compile(r"(?:&|§)\s*\d+(?:\.\d+)*|第\s*\d+\s*章"), "注释里禁止引用需求文档章节"),
     ("需求编号", re.compile(r"需求\s*[:：]|REQ[-\s]?\d+|BUG[-\s]?\d+|fix\s*#\d+", re.I), "需求/任务编号归属文档与 issue"),
     # 作者/日期标签：@ 已构成前边界，只需替换尾部 \b（Python Unicode 感知会让 @author张三 漏报，与 JS 不等价）
-    ("作者日期", re.compile(r"@author(?![A-Za-z0-9_])|@date(?![A-Za-z0-9_])|(?<!\d)(?:19|20)\d{2}[-/]\d{1,2}[-/]\d{1,2}(?!\d)"), "作者/日期/变更历史归属 Git"),
+    ("作者日期", re.compile(r"@author(?![A-Za-z0-9_])|@date(?![A-Za-z0-9_])|(?<!\d)(?:19|20)\d{2}[-/]\d{1,2}[-/]\d{1,2}(?!\d)"), "作者/日期/变更历史归属 Git；裸日期请区分变更历史与业务日期"),
     ("评审过程", re.compile(r"评审补充|评审意见|老李说|张三说|按.{0,6}要求改成"), "过程性记录不属于代码语义"),
     # 边界统一用显式 lookahead：Python 的 \b 是 Unicode 感知、JS 的是 ASCII，
     # 为让三份脚本语义一致，均排除 字母/数字/下划线/汉字，不依赖 \b。
@@ -119,23 +119,36 @@ def iter_files(paths):
 
 
 def parse_args(argv):
-    """分离位置路径与 --ignore 规则名（可多次）。豁免只影响本次运行，不改变规则定义。"""
+    """分离位置路径与 --ignore 规则名（可多次）。豁免只影响本次运行，不改变规则定义。
+    返回 (paths, ignores, error)；--ignore 后无规则名时 error 非空，绝不把 --ignore 当路径。"""
     paths, ignores = [], set()
     i = 0
     while i < len(argv):
-        if argv[i] == "--ignore" and i + 1 < len(argv):
-            ignores.add(argv[i + 1])
-            i += 2
+        if argv[i] == "--ignore":
+            if i + 1 < len(argv):
+                nxt = argv[i + 1]
+                if nxt.startswith("--"):
+                    return paths, ignores, "--ignore 后缺少规则名（规则名不能以 -- 开头）"
+                ignores.add(nxt)
+                i += 2
+            else:
+                return paths, ignores, "--ignore 后缺少规则名"
         else:
             paths.append(argv[i])
             i += 1
-    return paths, ignores
+    return paths, ignores, None
 
 
 def main() -> int:
-    paths, ignores = parse_args(sys.argv[1:])
+    paths, ignores, err = parse_args(sys.argv[1:])
+    usage = ("用法: python comment_lint.py <路径> [<路径> ...] [--ignore 规则名 ...]\n"
+             "规则名: 章节号 | 需求编号 | 作者日期 | 评审过程 | 占位未替换 | 空/泛标签 | 模糊TODO")
+    if err:
+        print(f"参数错误：{err}")
+        print(usage)
+        return 2
     if not paths:
-        print("用法: python comment_lint.py <路径> [<路径> ...] [--ignore 规则名 ...]")
+        print(usage)
         return 2
 
     files, problems = iter_files(paths)

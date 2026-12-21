@@ -4,6 +4,7 @@
  *
  * 用法:
  *   node comment_lint.mjs <路径> [<路径> ...] [--ignore 规则名 ...]
+ * 规则名: 章节号 | 需求编号 | 作者日期 | 评审过程 | 占位未替换 | 空/泛标签 | 模糊TODO
  *
  * 适用：项目 package.json 为 "type": "module" 或偏好 ESM 的环境；
  *       CommonJS 环境请用 comment_lint.js；有 Python 时两者等价。
@@ -34,7 +35,7 @@ const RULES = [
   ['章节号', /(?:&|§)\s*\d+(?:\.\d+)*|第\s*\d+\s*章/, '注释里禁止引用需求文档章节'],
   ['需求编号', /需求\s*[:：]|REQ[-\s]?\d+|BUG[-\s]?\d+|fix\s*#\d+/i, '需求/任务编号归属文档与 issue'],
   // 作者/日期标签：@ 已构成前边界，只需替换尾部 \b（Python Unicode 感知会让 @author张三 漏报，与 JS 不等价）
-  ['作者日期', /@author(?![A-Za-z0-9_])|@date(?![A-Za-z0-9_])|(?<!\d)(?:19|20)\d{2}[-/]\d{1,2}[-/]\d{1,2}(?!\d)/, '作者/日期/变更历史归属 Git'],
+  ['作者日期', /@author(?![A-Za-z0-9_])|@date(?![A-Za-z0-9_])|(?<!\d)(?:19|20)\d{2}[-/]\d{1,2}[-/]\d{1,2}(?!\d)/, '作者/日期/变更历史归属 Git；裸日期请区分变更历史与业务日期'],
   ['评审过程', /评审补充|评审意见|老李说|张三说|按.{0,6}要求改成/, '过程性记录不属于代码语义'],
   ['占位未替换', /@param\s+入参(?![A-Za-z0-9_\u4e00-\u9fff])|@return\s+响应(?![A-Za-z0-9_\u4e00-\u9fff])/i, '模板占位词必须替换为具体语义'],
   ['空/泛标签', /@(?:param|return|returns)\s*(?:$|\*\/|(?:无|结果|数据|参数|见上|同上)(?![A-Za-z0-9_\u4e00-\u9fff]))/i, '标签槽位需填具体语义，无值则删行'],
@@ -146,17 +147,26 @@ function iterFiles(paths) {
 
 function parseArgs(argv) {
   // 分离位置路径与 --ignore 规则名（可多次）。豁免只影响本次运行，不改变规则定义。
+  // 返回 [paths, ignores, error]；--ignore 后无规则名时 error 非空，绝不把 --ignore 当路径。
   const paths = [];
   const ignores = new Set();
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--ignore' && i + 1 < argv.length) {
-      ignores.add(argv[i + 1]);
-      i += 1;
+    if (argv[i] === '--ignore') {
+      if (i + 1 < argv.length) {
+        const nxt = argv[i + 1];
+        if (nxt.startsWith('--')) {
+          return [paths, ignores, '--ignore 后缺少规则名（规则名不能以 -- 开头）'];
+        }
+        ignores.add(nxt);
+        i += 1;
+      } else {
+        return [paths, ignores, '--ignore 后缺少规则名'];
+      }
     } else {
       paths.push(argv[i]);
     }
   }
-  return [paths, ignores];
+  return [paths, ignores, null];
 }
 
 export function main(argv) {
@@ -164,9 +174,15 @@ export function main(argv) {
     console.log('用法: node comment_lint.mjs <路径> [<路径> ...] [--ignore 规则名 ...]');
     return 2;
   }
-  const [paths, ignores] = parseArgs(argv);
+  const [paths, ignores, err] = parseArgs(argv);
+  const usage = '用法: node comment_lint.mjs <路径> [<路径> ...] [--ignore 规则名 ...]\n规则名: 章节号 | 需求编号 | 作者日期 | 评审过程 | 占位未替换 | 空/泛标签 | 模糊TODO';
+  if (err) {
+    console.log(`参数错误：${err}`);
+    console.log(usage);
+    return 2;
+  }
   if (!paths.length) {
-    console.log('用法: node comment_lint.mjs <路径> [<路径> ...] [--ignore 规则名 ...]');
+    console.log(usage);
     return 2;
   }
 

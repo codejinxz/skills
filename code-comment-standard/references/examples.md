@@ -19,19 +19,19 @@ public LockResult lockAccount(String username) { ... }
 // AFTER
 /**
 * 失败次数达阈值时锁定账号，已锁定则直接返回当前状态。
-* @param 待锁定的账号名
+* @param username 待锁定的账号名
 * @return 锁定是否生效及剩余锁定时长
 */
 public LockResult lockAccount(String username) { ... }
 ```
 
-**例 1 附：同一函数，启用 doclint / IDE 签名校验时的形态**（形参名逐字对齐签名 `username`，整文件统一切换，不与极简形态混用）：
+**例 1 附：同一函数极简形态的对照**（Java 不推荐——IDE 默认校验形参名，写 `@param 待锁定的账号名` 会报 `Cannot resolve symbol`；仅示意某些语言按 A3 用极简）：
 
 ```java
-// AFTER（doclint 开）
+// 极简（Java 下会触发 IDE 报错，勿在 Java 使用）
 /**
 * 失败次数达阈值时锁定账号，已锁定则直接返回当前状态。
-* @param username 待锁定的账号名
+* @param 待锁定的账号名
 * @return 锁定是否生效及剩余锁定时长
 */
 public LockResult lockAccount(String username) { ... }
@@ -71,7 +71,7 @@ function getUserById(id: string) { ... }
 // AFTER
 /**
 * 计算实付金额，优惠额按 0 下限截断以避免负价。
-* @param 原始金额（分）
+* @param amount 原始金额（分）
 * @return 实付金额（分）
 */
 ```
@@ -118,7 +118,7 @@ void invalidate(String id) { ... }
 ```java
 // AFTER
 /**
-* @param 待失效的会话ID
+* @param id 待失效的会话ID
 */
 void invalidate(String id) { ... }
 ```
@@ -126,12 +126,19 @@ void invalidate(String id) { ... }
 ## 例 7：多参数
 
 ```java
-// AFTER
+// BEFORE（多参数挤在一行、槽位含糊）
 /**
-* @param 手机号，须为脱敏格式
-* @param 是否包含历史订单，默认 false
+* @param 手机号，是否包含历史订单
+* @return 用户档案
+*/
+
+// AFTER（一参一行、按签名顺序、槽位填实）
+/**
+* @param phone 手机号，须为脱敏格式
+* @param withHistory 是否包含历史订单，默认 false
 * @return 用户档案；格式非法时抛 IllegalArgumentException
 */
+UserProfile getProfile(String phone, boolean withHistory) { ... }
 ```
 
 ## 例 8：装饰标签堆砌
@@ -151,12 +158,14 @@ void invalidate(String id) { ... }
 ```java
 // AFTER
 /**
-* @param 用户实体，不可为空
+* @param user 用户实体，不可为空
 * @return 用户ID，非 null
 */
 ```
 
 ## 例 9：字段与行内 WHY
+
+**两者默认性不同**：字段 / 签名注释（`int retryCount; // ...`）是常规默认交付；方法体内的行内 WHY（`// 时钟回拨…`）属 `templates.md` 第 8 节、**仅当用户明确要求方法体内注释时才写**，默认不写。下面并列展示是为对照，不代表两者都要写。
 
 ```java
 // BEFORE
