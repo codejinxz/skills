@@ -21,7 +21,7 @@
 - 构建/安装：`npm install`、`composer install`、`mvn package`、`go build`、`gradle build`、`pip install`。
 - 迁移/初始化：任何 `migrate`、`initdb`、`seed`、建表脚本。
 - 运行服务/发消息：启动 Web/Worker、调用业务接口、发机器人消息、写 Redis/DB。
-- 测试执行：本技能只记录测试入口，不运行测试（运行属于 `test-engineer`）。
+- 测试执行：本技能只记录测试入口，不运行测试。
 - 任何写文件或删除业务文件的命令；唯一允许写入的是地图文件本身。
 
 ## 各生态探测清单
