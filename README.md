@@ -39,7 +39,7 @@ AI 编码会话最大的风险不是「不会写代码」，而是「假装写�
 | 你要做的事 | 用哪个 | 要点 |
 |---|---|---|
 | 刚接手陌生仓库，先看清结构 | [`project-map`](project-map/SKILL.md) | 产出带 `anchor_commit` 的地图，可增量回访，不必重画 |
-| 手上有改动 / PR，只审这次 diff | [`code-reviewer`](code-reviewer/SKILL.md)（默认档） | 变更定向 + 三类验证闭环，不写 32 维映射 |
+| 手上有改动 / PR，只审这次 diff | [`code-reviewer`](code-reviewer/SKILL.md)（默认档） | 变更定向 + 四类验证闭环，不写 32 维映射 |
 | 上线前系统体检，或明确要 32 维 | [`code-reviewer`](code-reviewer/SKILL.md)（全量档） | 需显式要求才进入；产出汇总 + 子报告 + Top 10 |
 | 不确定现有测试能不能信 | [`test-engineer`](test-engineer/SKILL.md)（审计） | 34 维体检 + 假绿清单 + 就绪度判定 |
 | 想主动验证接口、越权、性能 | [`test-engineer`](test-engineer/SKILL.md)（主动测试） | 自己出用例并实际执行，给 RPS/P95 基线 |
@@ -130,9 +130,11 @@ skills/
 - **产出落盘**：报告写入指定目录而非仅停留在对话中。
 - **可回访**：落盘文档必须带版本锚点与覆盖账本，回访按漂移检测增量更新，不整篇重画。
 
+完整版见 [DESIGN-PHILOSOPHY.md](DESIGN-PHILOSOPHY.md)：三条铁律、内容分层、脚本三原则、执行权归调用方、规则演化与常见反例。
+
 ## 版本与发行
 
-当前 **v1.6.1**，八个技能各附一个可解压包。
+当前 **v1.6.2**，八个技能各附一个可解压包。
 
 - [最新发行](https://github.com/codejinxz/skills/releases/latest)
 - [全部版本与变更](https://github.com/codejinxz/skills/releases)
