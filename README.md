@@ -140,7 +140,7 @@ skills/
 
 ## 版本与发行
 
-当前 **v1.6.3**，八个技能各附一个可解压包。
+当前 **v1.6.4**，八个技能各附一个可解压包。
 
 - [最新发行](https://github.com/codejinxz/skills/releases/latest)
 - [全部版本与变更](https://github.com/codejinxz/skills/releases)
